@@ -120,8 +120,50 @@ def test_zero_in_a_yard_number_has_a_hole():
     plt.close("all")
 
 
-def test_empty_yard_number_has_no_area():
-    assert not features.YardNumber()._shows()
+@pytest.mark.parametrize("marking", ["", "  "])
+def test_blank_yard_number_has_no_area(marking):
+    assert not features.YardNumber(marking = marking)._shows()
+
+
+def test_midfield_yard_number_is_drawn_once_by_each_sideline():
+    field = IFAFFlagField(field_updates = {"number_distances": [25.0]})
+    found = of_type(field, features.YardNumber)
+    assert sorted((n.x_anchor, n.y_anchor) for n in found) == [
+        (0.0, -9.0), (0.0, 9.0),
+    ]
+
+
+def test_tuple_distances_are_converted():
+    field = IFAFFlagField(
+        field_updates = {"number_distances": (10.0, 20.0)}, units = "ft"
+    )
+    assert field.field_params["number_distances"] == pytest.approx([30.0, 60.0])
+
+
+def spot(**extra):
+    """The description of an added feature, far outside the field."""
+    return {
+        "class": features.TryMark, "x_anchor": 100.0, "line_width": 1.0,
+        "feature_thickness": 0.1, **extra,
+    }
+
+
+@pytest.mark.parametrize("is_constrained", [True, False])
+def test_only_constrained_added_features_are_clipped(is_constrained):
+    field = NFLFlagField(spot = spot(is_constrained = is_constrained))
+    ax = field.draw()
+    assert (ax.patches[-1].get_clip_path() is not None) == is_constrained
+    # the field's own markings are never clipped
+    assert ax.patches[-2].get_clip_path() is None
+    plt.close("all")
+
+
+def test_added_feature_description_can_be_reused():
+    description = spot()
+    for _ in range(2):
+        field = NFLFlagField(spot = description)
+        assert of_type(field, features.TryMark)[-1].x_anchor == 100.0
+    assert description == spot()
 
 
 def test_plotted_points_sit_above_the_markings():

@@ -258,7 +258,8 @@ class YardTick(BaseFlagFootballFeature):
         )
 
 
-@lru_cache(maxsize=None)
+# bounded, since a field's markings come from caller-supplied distances
+@lru_cache(maxsize=128)
 def trace_text(text: str) -> tuple:
     """Trace the outlines of a string, centered on the origin.
 
@@ -331,7 +332,7 @@ class YardNumber(BaseFlagFootballFeature):
 
     def _get_centered_feature(self):
         """Generate the points of the digits' outlines, one group per ring."""
-        if not self.marking:
+        if not self.marking.strip():
             return self.create_rectangle()
 
         rings, size = trace_text(self.marking)

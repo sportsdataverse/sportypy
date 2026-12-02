@@ -121,7 +121,8 @@ class FlagFootballField(BaseSurfacePlot):
         self.add_try_marks()
 
         for added_feature in added_features.values():
-            self._initialize_feature(added_feature)
+            # a copy, since initializing a feature consumes its dictionary
+            self._initialize_feature(dict(added_feature))
 
     def param(self, key, default = 0.0):
         """Get a field parameter, or ``default`` if the field has none."""
@@ -149,7 +150,7 @@ class FlagFootballField(BaseSurfacePlot):
 
         converted = {}
         for key, value in self.field_params.items():
-            if isinstance(value, list):
+            if isinstance(value, (list, tuple)):
                 converted[key] = [
                     self._convert_units(item, start, units) for item in value
                 ]
@@ -346,7 +347,8 @@ class FlagFootballField(BaseSurfacePlot):
         """Add the yard numbers near each sideline.
 
         The numbers by the ``+y`` sideline are upside down, as they are on the
-        field
+        field. A number at midfield is drawn once by each sideline, where
+        sportyR draws it twice in the same place
         """
         half_length = self.param("field_length") / 2.0
         height = self.param("number_height")
@@ -357,12 +359,14 @@ class FlagFootballField(BaseSurfacePlot):
         )
         yards_per_unit = self.yards_per_unit()
         for distance in self.distances_on_field("number_distances"):
-            for x_side in (-1.0, 1.0):
+            x = half_length - distance
+            x_sides = (-1.0, 1.0) if self.off_midfield(x) else (1.0,)
+            for x_side in x_sides:
                 for y_side in (-1.0, 1.0):
                     self.add_marking(
                         flag_features.YardNumber,
                         "yard_number",
-                        x = x_side * (half_length - distance),
+                        x = x_side * x,
                         y = y_side * y_center,
                         reflect_x = False,
                         marking = str(round(distance * yards_per_unit)),
@@ -454,9 +458,13 @@ class FlagFootballField(BaseSurfacePlot):
         ax.axis("off")
 
         transform = self._get_transform(ax)
-        self._add_surface_constraint(ax, transform)
+        constraint = self._add_surface_constraint(ax, transform)
         for feature in self._features:
-            feature.draw(ax, transform)
+            drawn_feature = feature.draw(ax, transform)
+            # the field's own markings are not constrained, but added features
+            # are unless they say otherwise
+            if feature.is_constrained:
+                drawn_feature.set_clip_path(constraint)
 
         return self.set_plot_display_range(
             ax, display_range, xlim, ylim, for_plot = False, for_display = True
