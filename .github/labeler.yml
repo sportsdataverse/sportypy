@@ -12,6 +12,9 @@ basketball:
 curling:
   - changed-files:
       - any-glob-to-any-file: ["sportypy/surfaces/curling.py", "sportypy/_feature_classes/curling.py", "tests/test_curling_*.py"]
+flag football:
+  - changed-files:
+      - any-glob-to-any-file: ["sportypy/surfaces/flag_football.py", "sportypy/_feature_classes/flag_football.py", "tests/test_flag_football_*.py", "tests/data/sportyr_flag_football_fixture.json"]
 football:
   - changed-files:
       - any-glob-to-any-file: ["sportypy/surfaces/football.py", "sportypy/_feature_classes/football.py", "tests/test_football_*.py", "tests/data/sportyr_football_fixture.json"]

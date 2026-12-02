@@ -12,6 +12,9 @@
 /sportypy/surfaces/curling.py                 @rossdrucker
 /sportypy/_feature_classes/curling.py         @rossdrucker
 /tests/test_curling_*.py                      @rossdrucker
+/sportypy/surfaces/flag_football.py           @rossdrucker
+/sportypy/_feature_classes/flag_football.py   @rossdrucker
+/tests/test_flag_football_*.py                @rossdrucker
 /sportypy/surfaces/football.py                @rossdrucker
 /sportypy/_feature_classes/football.py        @rossdrucker
 /tests/test_football_*.py                     @rossdrucker
