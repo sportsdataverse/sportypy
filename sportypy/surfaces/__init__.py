@@ -27,3 +27,15 @@ from .lacrosse import (
     USAWLacrosseField,
     WorldLacrosseField,
 )
+
+# flag football class names are all unique, so all are package-level names
+from .flag_football import (
+    FlagFootballField,
+    IFAF7FlagField,
+    IFAFFlagField,
+    NFHSAFlagField,
+    NFHSBFlagField,
+    NFHSCFlagField,
+    NFHSDFlagField,
+    NFLFlagField,
+)

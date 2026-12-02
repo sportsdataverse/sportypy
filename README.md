@@ -23,7 +23,7 @@ Scale drawings of playing surfaces, drawn to rulebook specifications, for plotti
 
 As the field of sports analytics evolves, there's a growing need for methods to both track and visualize players throughout the game. This package aims to make this easy regardless of sport needed to be plotted.
 
-This repository contains code necessary to draw scale versions of playing surfaces to visualize play-by-play data for baseball, basketball, curling, football, hockey, lacrosse, soccer, softball, tennis, and volleyball in **Python**. The **R** version of this package is [`sportyR`](https://github.com/sportsdataverse/sportyR).
+This repository contains code necessary to draw scale versions of playing surfaces to visualize play-by-play data for baseball, basketball, curling, flag football, football, hockey, lacrosse, soccer, softball, tennis, and volleyball in **Python**. The **R** version of this package is [`sportyR`](https://github.com/sportsdataverse/sportyR).
 
 ## **Installation**
 
@@ -144,6 +144,13 @@ Each league's surface has a standardized unit of measure in which the plot is cr
 | Basketball |               WNBA               |          `ft`         |
 |   Curling  |          Curling Canada          |          `ft`         |
 |   Curling  |  WCF (World Curling Federation)  |          `ft`         |
+|Flag Football|          IFAF (5 on 5)           |          `yd`         |
+|Flag Football|          IFAF7 (7 on 7)          |          `yd`         |
+|Flag Football|    NFHS_A (Field Diagram #1)     |          `yd`         |
+|Flag Football|    NFHS_B (Field Diagram #2)     |          `yd`         |
+|Flag Football|    NFHS_C (Field Diagram #3)     |          `yd`         |
+|Flag Football|    NFHS_D (Field Diagram #4)     |          `yd`         |
+|Flag Football|    NFL_FLAG (NFL FLAG 5 on 5)    |          `yd`         |
 |  Football  |                CFL               |          `yd`         |
 |  Football  |               NCAA               |          `yd`         |
 |  Football  | NFHS11 (High School, 11 players) |          `yd`         |
@@ -543,6 +550,7 @@ Contribute by adding a new sport and become its general manager. Current general
 - [Ross Drucker](https://github.com/rossdrucker) - Baseball
 - [Ross Drucker](https://github.com/rossdrucker) - Basketball
 - [Ross Drucker](https://github.com/rossdrucker) - Curling
+- [Ross Drucker](https://github.com/rossdrucker) - Flag Football
 - [Ross Drucker](https://github.com/rossdrucker) - Football
 - [Ross Drucker](https://github.com/rossdrucker) - Hockey
 - [Ross Drucker](https://github.com/rossdrucker) - Soccer
