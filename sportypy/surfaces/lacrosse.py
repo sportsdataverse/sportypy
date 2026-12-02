@@ -539,8 +539,8 @@ class LacrosseField(BaseSurfacePlot):
             feature_radius=g("corner_face_off_marker_radius"),
         )
 
-        for added_feature in added_features.values():
-            self._initialize_feature(added_feature)
+        # Initialize all other features passed as keyword arguments
+        self.add_features(added_features)
 
     def draw(self, ax=None, display_range="full", xlim=None, ylim=None, rotation=None):
         """Draw the field.

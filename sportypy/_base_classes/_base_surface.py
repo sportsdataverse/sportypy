@@ -142,13 +142,17 @@ class BaseSurface(ABC):
         ----------
         params : dict
             The required parameters for instantiation of a feature, as well as
-            for formatting in the resulting plots
+            for formatting in the resulting plots. The dictionary is not
+            changed, so it may be used again
 
         Returns
         -------
         Nothing, but it does instantiate a feature and append it to the
         surface class' ``_features`` attribute
         """
+        # Work on a copy, since keys are removed below
+        params = dict(params)
+
         # Get the feature's class. This will be instantiated later, but removed
         # from the feature's parameter dictionary now
         feature_class = params.pop("class")
@@ -203,6 +207,67 @@ class BaseSurface(ABC):
                         # Instantiate the feature and append it to the
                         # surface's self._features attribute
                         self._features.append(feature_class(**feature_params))
+
+    def add_features(self, added_features):
+        """Initialize the features a user passed to the surface's constructor.
+
+        Their descriptions are kept so that the ``update_*`` and ``reset_*``
+        methods can add them again
+
+        Parameters
+        ----------
+        added_features : dict
+            The ``**added_features`` of the surface's ``__init__()``: feature
+            names mapped to the parameters of each feature, which are given in
+            the surface's units
+
+        Returns
+        -------
+        Nothing, but it does append the features to the surface class'
+        ``_features`` attribute
+        """
+        # Copies, so that later changes to the caller's dictionaries don't
+        # change what a rebuild draws
+        self.added_features = {
+            name: dict(params) for name, params in added_features.items()
+        }
+        self.added_feature_units = self.surface_units()
+
+        start = len(self._features)
+        for params in self.added_features.values():
+            self._initialize_feature(params)
+        self.added_feature_instances = self._features[start:]
+
+    def scale_added_features(self, units):
+        """Keep added features in place on a surface now in other units.
+
+        Parameters
+        ----------
+        units : str
+            The units the added features' parameters are given in
+
+        Returns
+        -------
+        Nothing, but the added features are scaled to the surface's units
+        """
+        self.added_feature_units = units
+        if units == self.surface_units():
+            return
+
+        scale = self._convert_units(1.0, units, self.surface_units())
+        for feature in self.added_feature_instances:
+            feature.feature_scale = scale
+
+    def surface_units(self):
+        """Return the units the surface is currently in.
+
+        Returns
+        -------
+        units : str
+            The surface's units, or ``"ft"`` if its parameters name none
+        """
+        params, units_key = self._surface_params()
+        return str(params.get(units_key) or "ft").lower()
 
     def _add_surface_constraint(self, ax, transform = None):
         """Constrains features from extending beyond surface boundaries.
@@ -470,10 +535,12 @@ class BaseSurface(ABC):
         return updates, {"units": new_units}
 
     def _reinit(self, **kwargs):
-        """Re-run ``__init__`` as the ``update_*`` and ``reset_*`` methods do.
+        """Rebuild the surface as the ``update_*`` and ``reset_*`` methods do.
 
-        The rotation, translation, league (or NFHS player count) and units the
-        surface was created with are kept unless ``kwargs`` overrides them
+        The rotation, translation, league (or NFHS player count), units and
+        added features of the surface are kept unless ``kwargs`` overrides
+        them. Added features stay in place if the units change. If the rebuild
+        raises, the surface is left as it was
 
         Parameters
         ----------
@@ -494,16 +561,23 @@ class BaseSurface(ABC):
         if current and updates.get(units_key, current) != current:
             kwargs.setdefault("units", current)
 
-        # Keep the rotation in effect (``draw(rotation = ...)`` may have
-        # changed it since the surface was created)
-        rotation = self._rotation
-        self.__init__(
+        # Build a new surface and take on its state only once it is complete,
+        # so that a failure part way through leaves this one untouched
+        added_features = getattr(self, "added_features", {})
+        rebuilt = type(self)(
             rotation = getattr(self, "rotation_amt", 0.0),
             x_trans = self.x_trans,
             y_trans = self.y_trans,
-            **kwargs
+            **kwargs,
+            **added_features
         )
-        self._rotation = rotation
+        if added_features:
+            rebuilt.scale_added_features(self.added_feature_units)
+
+        # Keep the rotation in effect (``draw(rotation = ...)`` may have
+        # changed it since the surface was created)
+        rebuilt._rotation = self._rotation
+        self.__dict__.update(rebuilt.__dict__)
 
     def _display_pad(self, value = 5.0):
         """Convert a display padding from rule-book units to the surface's.
