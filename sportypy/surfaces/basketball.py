@@ -9,6 +9,7 @@ comprise the attributes of the class.
 
 @author: Ross Drucker
 """
+import copy
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -331,10 +332,11 @@ class BasketballCourt(BaseSurfacePlot):
         # Combine the court dimensions (if found from in the pre-defined
         # leagues) with any parameter updates supplied by the user. This will
         # comprise the parameter set with which the court is to be drawn
-        court_params = {
+        # Copied deeply, since the lists among them are padded below
+        court_params = copy.deepcopy({
             **court_dimensions,
             **court_updates
-        }
+        })
 
         # Set the passed parameters of the court to be the class' court_params
         # attribute
@@ -405,10 +407,10 @@ class BasketballCourt(BaseSurfacePlot):
             color_updates = {}
 
         # Create the final color set for the features of the court
-        self.feature_colors = {
+        self.feature_colors = copy.deepcopy({
             **default_colors,
             **color_updates
-        }
+        })
 
         # Initialize the constraint on the court to confine all features to be
         # contained within the court. The feature itself is not visible (as
@@ -1702,8 +1704,7 @@ class BasketballCourt(BaseSurfacePlot):
         self._initialize_feature(net_params)
 
         # Initialize all other features passed as keyword arguments
-        for added_feature in added_features.values():
-            self._initialize_feature(added_feature)
+        self.add_features(added_features)
 
     def draw(self, ax = None, display_range = "full", xlim = None, ylim = None,
              rotation = None):
