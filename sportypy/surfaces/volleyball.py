@@ -528,8 +528,7 @@ class VolleyballCourt(BaseSurfacePlot):
         self._initialize_feature(attack_line_params)
 
         # Initialize all other features passed as keyword arguments
-        for added_feature in added_features.values():
-            self._initialize_feature(added_feature)
+        self.add_features(added_features)
 
     def draw(self, ax = None, display_range = "full", xlim = None, ylim = None,
              rotation = None):
