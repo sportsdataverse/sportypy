@@ -70,3 +70,34 @@ def autoset_font_size(ax, txt, xy, width, height, *, transform = None,
     text.remove()
 
     return adjusted_size
+
+
+def explicit_limits(lim, trans, full):
+    """Resolve a user's axis limit against a display range.
+
+    Parameters
+    ----------
+    lim : float or tuple of floats or None
+        The user's limit. A pair replaces the range, and a single value is its
+        lower bound (the whole range when past its upper end), as
+        ``BaseSurface.set_plot_display_range`` documents
+
+    trans : float
+        The surface's translation along the axis, which is taken off a user's
+        limit
+
+    full : tuple of floats
+        The limits of the display range, used when ``lim`` is ``None``
+
+    Returns
+    -------
+    limits : tuple of floats
+        The lower and upper limits along the axis
+    """
+    if lim is None:
+        return full
+    try:
+        return (lim[0] - trans, lim[1] - trans)
+    except (TypeError, IndexError):
+        lower = lim - trans
+        return (full[0] if lower >= full[1] else lower, full[1])

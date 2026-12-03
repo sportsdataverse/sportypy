@@ -64,6 +64,7 @@ HOME_LEAGUE = {
     "baseball": "MLBField",
     "basketball": "NBACourt",
     "curling": "WCFSheet",
+    "flag_football": "NFLFlagField",
     "football": "NFLField",
     "hockey": "NHLRink",
     "lacrosse": "PLLField",
@@ -211,6 +212,11 @@ def first_line(obj: griffe.Object) -> str:
     )
 
 
+def sport_name(sport: str) -> str:
+    """A sport's module name as words ("flag_football" to "flag football")."""
+    return sport.replace("_", " ")
+
+
 def surface_class(sport: str, cls: str):
     return getattr(importlib.import_module(f"sportypy.surfaces.{sport}"), cls)
 
@@ -238,9 +244,9 @@ def split_surface(
 
 def surface_page(sport: str, module: griffe.Module, position: int) -> str:
     base, leagues = split_surface(module)
-    title = sport.capitalize()
+    title = sport_name(sport).capitalize()
     description = (
-        f"The {sport} surfaces sportypy draws: {base.name}, one class per "
+        f"The {sport_name(sport)} surfaces sportypy draws: {base.name}, one class per "
         "league with its rule-book dimensions, and their methods."
     )
     lines = [
@@ -279,11 +285,11 @@ def surface_page(sport: str, module: griffe.Module, position: int) -> str:
 
 
 def feature_page(sport: str, module: griffe.Module, position: int) -> str:
-    title = sport.capitalize()
+    title = sport_name(sport).capitalize()
     # explicit, so the snippet keeps the module name's underscores (an
     # excerpt of the page would drop them as Markdown emphasis)
     description = (
-        f"The features a {sport} surface is drawn from, in "
+        f"The features a {sport_name(sport)} surface is drawn from, in "
         f"sportypy._feature_classes.{sport}."
     )
     lines = [
@@ -291,7 +297,7 @@ def feature_page(sport: str, module: griffe.Module, position: int) -> str:
         f"description: {json.dumps(description)}\n---\n",
         DOCSTRINGS,
         f"# {title} features\n",
-        f"The features a {sport} surface is drawn from (`sportypy._feature_classes.{sport}`).\n",
+        f"The features a {sport_name(sport)} surface is drawn from (`sportypy._feature_classes.{sport}`).\n",
     ]
     for c in own(module, "class"):
         lines += [f"## `{c.name}`\n", render_docstring(c, 3), ""]
@@ -560,7 +566,7 @@ def build() -> dict[Path, str]:
         sports.append(
             {
                 "sport": sport,
-                "title": sport.capitalize(),
+                "title": sport_name(sport).capitalize(),
                 "base": base.name,
                 "classes": len(leagues),
                 "leagues": len(dimensions.get(sport, leagues)),
