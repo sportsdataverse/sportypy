@@ -506,7 +506,7 @@ class TennisCourt(BaseSurfacePlot):
             ),
             "facecolor": self.feature_colors["court_apron"],
             "edgecolor": None,
-            "zorder": 15
+            "zorder": 5
         }
         self._initialize_feature(court_apron_params)
 

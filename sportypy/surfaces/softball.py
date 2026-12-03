@@ -118,7 +118,7 @@ class SoftballField(BaseballField):
         add(
             softball_features.PitchersCircle,
             "pitchers_circle",
-            8,
+            16,
             y=plate_y,
             is_constrained=False,
             feature_radius=g("pitchers_circle_radius"),

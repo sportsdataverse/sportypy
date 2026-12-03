@@ -1611,7 +1611,7 @@ class BasketballCourt(BaseSurfacePlot):
             "court_width": self.court_params.get("court_width", 0.0),
             "facecolor": self.feature_colors["restricted_arc"],
             "edgecolor": None,
-            "zorder": 25
+            "zorder": 16
         }
         self._initialize_feature(restricted_arc_params)
 

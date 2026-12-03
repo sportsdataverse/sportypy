@@ -2,9 +2,11 @@
 
 Ported from sportyR's ``R/geom-lacrosse.R`` (dimensions from sportyR's
 ``surface-dimensions.json``): the features, their anchors, reflections,
-colours and drawing order are sportyR's. Seven leagues ship: NCAA men's and
-women's, NLL (box lacrosse), PLL, USA Lacrosse men's and women's, and World
-Lacrosse (box).
+colours and drawing order are sportyR's, except that areas are layered below
+markings so that plotted data can sit between and above them (on the NLL and
+World Lacrosse fields, the change area's outline therefore keeps its full edge
+over the change area's fill). Seven leagues ship: NCAA men's and women's, NLL
+(box lacrosse), PLL, USA Lacrosse men's and women's, and World Lacrosse (box).
 """
 
 import math
@@ -57,6 +59,24 @@ DEFAULT_COLORS = {
 }
 CONTRASTING_CENTER_FACE_OFF_MARKER = "#ffcb05"
 TRANSPARENT = "#ffffff00"
+
+# Heatmaps and hexbins are drawn at zorder 11 and scatter points at 21: areas go
+# below the first and markings between the two. matplotlib keeps the order of
+# addition (sportyR's drawing order) among features sharing a zorder
+AREA_ZORDER = 5
+MARKING_ZORDER = 16
+AREA_FEATURES = (
+    lacrosse_features.FieldApron,
+    lacrosse_features.DefensiveZone,
+    lacrosse_features.NeutralZone,
+    lacrosse_features.OffensiveZone,
+    lacrosse_features.RefereeCreaseFill,
+    lacrosse_features.ChangeAreaFill,
+    lacrosse_features.PlayerBenchAreaFill,
+    lacrosse_features.PenaltyBoxFill,
+    lacrosse_features.OffFieldOfficialsBox,
+    lacrosse_features.GoalCircleFill,
+)
 
 # display_range aliases, as sportyR's geom_lacrosse()
 _HALVES = {
@@ -141,7 +161,6 @@ class LacrosseField(BaseSurfacePlot):
         self.feature_colors = colors
 
         units_ = p.get("field_units", "ft")
-        zorder = iter(range(1, 1000))
 
         def add(
             cls,
@@ -167,7 +186,7 @@ class LacrosseField(BaseSurfacePlot):
                     "feature_units": units_,
                     "facecolor": fill,
                     "edgecolor": edge,
-                    "zorder": next(zorder),
+                    "zorder": AREA_ZORDER if cls in AREA_FEATURES else MARKING_ZORDER,
                 }
             )
 
