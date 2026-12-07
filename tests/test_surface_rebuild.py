@@ -116,6 +116,15 @@ def test_changing_a_description_later_does_not_change_a_rebuild():
     assert np.allclose(box_outlines(court), outlines)
 
 
+def test_changing_a_nested_description_value_later_does_not_change_a_rebuild():
+    description = box_description()
+    court = NBACourt(box=description)
+    outlines = box_outlines(court)
+    description["x_anchor"][0] = 40.0
+    court.update_colors({})
+    assert np.allclose(box_outlines(court), outlines)
+
+
 def assert_unchanged(surface, state, values):
     """Check that ``surface`` still holds the very same, unaltered state."""
     assert surface.__dict__.keys() == state.keys()

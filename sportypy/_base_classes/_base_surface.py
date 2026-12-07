@@ -2,6 +2,7 @@
 
 @author: Ross Drucker
 """
+import copy
 import json
 import inspect
 import numpy as np
@@ -226,11 +227,10 @@ class BaseSurface(ABC):
         Nothing, but it does append the features to the surface class'
         ``_features`` attribute
         """
-        # Copies, so that later changes to the caller's dictionaries don't
-        # change what a rebuild draws
-        self.added_features = {
-            name: dict(params) for name, params in added_features.items()
-        }
+        # Deep copies, so that later changes to the caller's dictionaries, or
+        # to lists inside them such as x_anchor, don't change what a rebuild
+        # draws
+        self.added_features = copy.deepcopy(added_features)
         self.added_feature_units = self.surface_units()
 
         start = len(self._features)
