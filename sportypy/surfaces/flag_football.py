@@ -120,9 +120,8 @@ class FlagFootballField(BaseSurfacePlot):
         self.add_no_run_zone_lines()
         self.add_try_marks()
 
-        for added_feature in added_features.values():
-            # a copy, since initializing a feature consumes its dictionary
-            self._initialize_feature(dict(added_feature))
+        # Kept, so that the update and reset methods can add them again
+        self.add_features(added_features)
 
     def param(self, key, default = 0.0):
         """Get a field parameter, or ``default`` if the field has none."""
