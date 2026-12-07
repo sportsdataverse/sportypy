@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/sportsdataverse/sportypy/compare/v1.2.8...v1.3.0) (2026-12-07)
+
+### Features
+
+* **flag-football:** add flag football fields ported from sportyR ([#47](https://github.com/sportsdataverse/sportypy/issues/47)) ([ff542d0](https://github.com/sportsdataverse/sportypy/commit/ff542d0f1db7635afaf1311348ede6e8f7181a78)), closes [#46](https://github.com/sportsdataverse/sportypy/issues/46)
+
 ## [1.2.8](https://github.com/sportsdataverse/sportypy/compare/v1.2.7...v1.2.8) (2026-12-07)
 
 ### Bug Fixes
