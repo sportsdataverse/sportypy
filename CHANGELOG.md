@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.7](https://github.com/sportsdataverse/sportypy/compare/v1.2.6...v1.2.7) (2026-12-07)
+
+### Bug Fixes
+
+* **surfaces:** layer areas below heatmaps and markings below scatter points ([#48](https://github.com/sportsdataverse/sportypy/issues/48)) ([aaae2ff](https://github.com/sportsdataverse/sportypy/commit/aaae2ff78ba9e679abe7fcfa1a1a0a1ab84565c2))
+
 ## [1.2.6](https://github.com/sportsdataverse/sportypy/compare/v1.2.5...v1.2.6) (2026-11-14)
 
 ### Bug Fixes
