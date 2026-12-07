@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.8](https://github.com/sportsdataverse/sportypy/compare/v1.2.7...v1.2.8) (2026-12-07)
+
+### Bug Fixes
+
+* **surfaces:** keep added features and state intact across updates and resets ([#50](https://github.com/sportsdataverse/sportypy/issues/50)) ([71e378e](https://github.com/sportsdataverse/sportypy/commit/71e378ee4b2b48a154a2976c388ce048debf1584))
+
 ## [1.2.7](https://github.com/sportsdataverse/sportypy/compare/v1.2.6...v1.2.7) (2026-12-07)
 
 ### Bug Fixes
