@@ -17,6 +17,7 @@ from matplotlib.transforms import Affine2D
 
 import sportypy._feature_classes.lacrosse as lacrosse_features
 from sportypy._base_classes._base_surface_plot import BaseSurfacePlot
+from sportypy._base_functions._plot_helpers import explicit_limits
 
 # sportyR's lacrosse_features_set_colors(); sportyR leaves the background
 # blank, which is transparent here
@@ -727,22 +728,9 @@ class LacrosseField(BaseSurfacePlot):
             )
             full_y = (-half_width, half_width)
 
-        x = _explicit_limits(xlim, self.x_trans, full_x)
-        y = _explicit_limits(ylim, self.y_trans, full_y)
+        x = explicit_limits(xlim, self.x_trans, full_x)
+        y = explicit_limits(ylim, self.y_trans, full_y)
         return (min(x), max(x)), (min(y), max(y))
-
-
-def _explicit_limits(lim, trans, full):
-    """A user's limit less the translation: a pair replaces the range, a single
-    value is its lower bound (the whole range when past its upper end), as
-    ``BaseSurface.set_plot_display_range`` documents."""
-    if lim is None:
-        return full
-    try:
-        return (lim[0] - trans, lim[1] - trans)
-    except (TypeError, IndexError):
-        lower = lim - trans
-        return (full[0] if lower >= full[1] else lower, full[1])
 
 
 class NCAAMLacrosseField(LacrosseField):

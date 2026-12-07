@@ -54,6 +54,11 @@ class BaseFeature(ABC):
         include things such as ``zorder``, ``facecolor``, ``edgecolor``, etc.
     """
 
+    # Whether to turn every ring of a grouped feature to wind the same way (see
+    # create_feature_mpl_polygon()). A feature whose rings cut holes in one
+    # another, such as the digits of a number, keeps its own windings
+    orient_rings = True
+
     def __init__(self, feature_df = pd.DataFrame(), x_anchor = 0.0,
                  y_anchor = 0.0, reflect_x = False, reflect_y = True,
                  is_constrained = True, visible = True, **plot_kwargs):
@@ -177,7 +182,8 @@ class BaseFeature(ABC):
             for _, ring in feature_df.groupby("group", sort = False):
                 xy = ring[["x", "y"]].to_numpy(dtype = float)
                 x, y = xy[:, 0], xy[:, 1]
-                if np.sum(x[:-1] * y[1:] - x[1:] * y[:-1]) < 0:
+                clockwise = np.sum(x[:-1] * y[1:] - x[1:] * y[:-1]) < 0
+                if self.orient_rings and clockwise:
                     xy = xy[::-1]
                 rings.append(Path(xy, closed = True))
             return PathPatch(Path.make_compound_path(*rings), **kwargs)

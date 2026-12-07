@@ -16,6 +16,7 @@ import pytest
 from sportypy.surfaces.baseball import BaseballField, MLBField
 from sportypy.surfaces.basketball import BasketballCourt, NBACourt
 from sportypy.surfaces.curling import CurlingSheet
+from sportypy.surfaces.flag_football import FlagFootballField, IFAFFlagField
 from sportypy.surfaces.football import FootballField, NFHSField
 from sportypy.surfaces.hockey import HockeyRink
 from sportypy.surfaces.lacrosse import LacrosseField, NCAAWLacrosseField, NLLField
@@ -39,6 +40,8 @@ CASES = [
     (CurlingSheet, {"league_code": "wcf"}, "sheet"),
     (FootballField, {"league_code": "nfl"}, "field"),
     (NFHSField, {"n_players": 8}, "field"),
+    (FlagFootballField, {"league_code": "nfl_flag"}, "field"),
+    (IFAFFlagField, {}, "field"),
     (HockeyRink, {"league_code": "nhl"}, "rink"),
     (SoccerPitch, {"league_code": "epl"}, "pitch"),
     (TennisCourt, {"league_code": "atp"}, "court"),
