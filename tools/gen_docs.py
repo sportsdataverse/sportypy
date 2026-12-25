@@ -364,11 +364,11 @@ def changelog_page() -> str:
 
 
 def getting_started_page() -> str:
-    """The README's usage sections, from "Using the Package" up to the
+    """The README's usage sections, from "Quick start" up to the
     Documentation footer, so the guide on the site is the README's."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     # headings may be bold (the README standard) or plain
-    start = re.search(r"^## (\*\*)?Using the Package", readme, flags=re.M).start()
+    start = re.search(r"^## (\*\*)?Quick start", readme, flags=re.M).start()
     end = re.search(r"^## (\*\*)?Documentation", readme, flags=re.M).start()
     return (
         "---\ntitle: Getting started\nsidebar_position: 2\n"
