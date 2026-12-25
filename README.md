@@ -39,7 +39,7 @@ or, in a [`uv`](https://docs.astral.sh/uv/) project,
 uv add sportypy
 ```
 
-## **Using the Package**
+## **Quick start**
 
 Each league that is supported by `sportypy` has its own class in its respective sport under the `surfaces` submodule. The one exception is high school football: the 11-, 9-, 8- and 6-player NFHS fields are all `NFHSField`, chosen with `n_players` (see Surface Units below). As an example, you can instantiate an NHL rink like so:
 
