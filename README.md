@@ -1,27 +1,47 @@
-# sportypy <img src="https://raw.githubusercontent.com/sportsdataverse/sportypy/main/logos/sportypy-logo-200.png" align="right" width="120"/>
+# **sportypy** <a href='https://sportypy.sportsdataverse.org/'><img alt="sportypy logo" src='https://raw.githubusercontent.com/sportsdataverse/sportypy/main/logos/sportypy-logo-200.png' align="right" width="120"/></a>
 
-[![codecov](https://img.shields.io/codecov/c/github/sportsdataverse/sportypy?color=ff552e&label=codecov&logo=codecov)](https://codecov.io/gh/sportsdataverse/sportypy)
-[![Lifecycle:maturing](https://img.shields.io/badge/lifecycle-maturing-blue.svg?style=flat&logo=github&color=ff552e)](https://github.com/sportsdataverse/sportypy/)
-[![Twitter
-Follow](https://img.shields.io/twitter/follow/sportypy?&label=%40sportypy&logo=twitter&style=flat&color=ff552e)](https://twitter.com/sportypy)
-[![Twitter
-Follow](https://img.shields.io/twitter/follow/sportsdataverse?&label=%40sportsdataverse&logo=twitter&style=flat&color=ff552e)](https://twitter.com/sportsdataverse)
+Scale drawings of playing surfaces, drawn to rulebook specifications, for plotting tracking and play-by-play data in Python.
+
+<!-- badges: start -->
+[![PyPI](https://img.shields.io/pypi/v/sportypy?label=sportypy&logo=python&style=for-the-badge)](https://pypi.org/project/sportypy/)
+[![Python](https://img.shields.io/pypi/pyversions/sportypy?logo=python&logoColor=white&style=for-the-badge)](https://pypi.org/project/sportypy/)
+[![Downloads](https://img.shields.io/pypi/dm/sportypy?style=for-the-badge)](https://pypistats.org/packages/sportypy)
+[![Total downloads](https://img.shields.io/pepy/dt/sportypy?style=for-the-badge)](https://pepy.tech/projects/sportypy)
+[![npm (sporty)](https://img.shields.io/npm/v/@sportsdataverse/sporty?label=sporty&logo=npm&style=for-the-badge)](https://www.npmjs.com/package/@sportsdataverse/sporty)
+[![Dev version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsportsdataverse%2Fsportypy%2Fmain%2Fpyproject.toml&query=%24.project.version&label=dev&logo=github&style=for-the-badge)](https://github.com/sportsdataverse/sportypy/)
+[![tests](https://img.shields.io/github/actions/workflow/status/sportsdataverse/sportypy/package-coverage.yml?branch=main&label=tests&logo=github&style=for-the-badge)](https://github.com/sportsdataverse/sportypy/actions/workflows/package-coverage.yml?query=branch%3Amain)
+[![quality](https://img.shields.io/github/actions/workflow/status/sportsdataverse/sportypy/quality.yml?branch=main&label=quality&logo=github&style=for-the-badge)](https://github.com/sportsdataverse/sportypy/actions/workflows/quality.yml?query=branch%3Amain)
+[![dimensions-drift](https://img.shields.io/github/actions/workflow/status/sportsdataverse/sportypy/dimensions-drift.yml?branch=main&label=dimensions-drift&logo=github&style=for-the-badge)](https://github.com/sportsdataverse/sportypy/actions/workflows/dimensions-drift.yml?query=branch%3Amain)
+[![Codecov](https://img.shields.io/codecov/c/github/sportsdataverse/sportypy?logo=codecov&style=for-the-badge)](https://app.codecov.io/gh/sportsdataverse/sportypy)
+[![docs](https://img.shields.io/github/actions/workflow/status/sportsdataverse/sportypy/docs-deploy.yml?branch=main&label=docs&logo=github&style=for-the-badge)](https://sportypy.sportsdataverse.org)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg?style=for-the-badge&logo=github)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL%203.0-blue.svg?style=for-the-badge)](https://github.com/sportsdataverse/sportypy/blob/main/LICENSE)
+[![Contributors](https://img.shields.io/github/contributors/sportsdataverse/sportypy?style=for-the-badge)](https://github.com/sportsdataverse/sportypy/graphs/contributors)
+[![GitHub stars](https://img.shields.io/github/stars/sportsdataverse/sportypy?logo=github&style=for-the-badge)](https://github.com/sportsdataverse/sportypy)
+[![X Follow](https://img.shields.io/twitter/follow/SportsDataverse?color=blue&label=%40SportsDataverse&logo=x&style=for-the-badge)](https://x.com/SportsDataverse)
+<!-- badges: end -->
 
 As the field of sports analytics evolves, there's a growing need for methods to both track and visualize players throughout the game. This package aims to make this easy regardless of sport needed to be plotted.
 
-This repository contains code necessary to draw scale versions of playing surfaces to visualize play-by-play data for baseball, basketball, curling, football, hockey, soccer, and tennis in **Python**. For the **R** version of this package, click [here](https://github.com/sportsdataverse/sportyR).
+This repository contains code necessary to draw scale versions of playing surfaces to visualize play-by-play data for baseball, basketball, curling, flag football, football, hockey, lacrosse, soccer, softball, tennis, and volleyball in **Python**. The **R** version of this package is [`sportyR`](https://github.com/sportsdataverse/sportyR).
 
-## Installation
+## **Installation**
 
-To install `sportypy` via `pip`, please run
+`sportypy` supports Python 3.10 and newer. To install it via `pip`, please run
 
 ```bash
 pip install sportypy
 ```
 
-## Using the Package
+or, in a [`uv`](https://docs.astral.sh/uv/) project,
 
-Each league that is supported by `sportypy` has its own class in its respective sport under the `surfaces` submodule. As an example, you can instantiate an NHL rink like so:
+```bash
+uv add sportypy
+```
+
+## **Quick start**
+
+Each league that is supported by `sportypy` has its own class in its respective sport under the `surfaces` submodule. The one exception is high school football: the 11-, 9-, 8- and 6-player NFHS fields are all `NFHSField`, chosen with `n_players` (see Surface Units below). As an example, you can instantiate an NHL rink like so:
 
 ```python
 # Load from the hockey submodule in surfaces
@@ -40,23 +60,33 @@ nhl.draw()
 
 ![Full NHL rink output from sportypy](https://raw.githubusercontent.com/sportsdataverse/sportypy/main/img/nhl-rink.png)
 
-Each league's class may take on the following arguments:
+Each league's class may take on the following arguments when it is created:
 
-- `display_range`: This automatically "zooms" in on the area of the plot you're interested in. Valid ranges here vary by sport, but can be found in the docs
+- `{surface_type}_updates` (`rink_updates`, `court_updates`, `field_updates`, `pitch_updates` or `sheet_updates`, depending on the sport): A dictionary of updates to the parameters that define the surface. To get the list of parameters you can change, run `cani_change_dimensions()` on your league's surface
+
+- `color_updates`: A dictionary of updates to the features' colors on the plot. These are named by what the feature is, using `snake_case` to specify the names. To get the list of color names you can change, run `cani_color_features()` on your league's surface (e.g. `NHLRink().cani_color_features()`)
+
+- `rotation`: An angle (in degrees) that you'd like to rotate the plot by, where +θ is counterclockwise
 
 - `x_trans` and `y_trans`: By default, the origin of the coordinate system *always* lies at the center of the plot. For example, `(0.0, 0.0)` on a basketball court lies along the division line and on the line that connects the center of each basket. If you want to shift the origin (and therefore the entire plot), use `x_trans` and `y_trans` to do so
 
-- `{surface_type}_updates`: A list of updates to the parameters that define the surface
+- `units`: If your data is in units that are different than how the rule book of the league specifies the units (e.g. you've got NHL data in inches, but the rule book describes the rink in feet), set this to the units you've got your data in, as in `NHLRink(units = "in")`. You're welcome to change the units of the data as well, but this is provided for convenience
 
-- `color_updates`: A list that contains updates to the features' colors on the plot. These are named by what the feature is, using `snake_case` to specify the names. To get the list of color names you can change, try running `cani_color_league_features()` from your desired league's class
+The `draw()` method then takes:
 
-- `rotation`: An angle (in degrees) that you'd like to rotate the plot by, where +\theta is counterclockwise
+- `ax`: The `matplotlib.Axes` object to draw on (a new figure is created if you don't pass one). `draw()` returns the `Axes` it drew on
 
-- `xlims` and `ylims`: Any limits you'd like to put on the plot in the x and y direction. These will overwrite anything set by the `display_range` parameter
+- `display_range`: This automatically "zooms" in on the area of the plot you're interested in. Valid ranges here vary by sport, and are listed for each sport in the [API reference](https://sportypy.sportsdataverse.org/docs/reference/)
 
-- `{surface}_units`: If your data is in units that are different than how the rule book of the league specifies the units (e.g. you've got NHL data in inches, but the rule book describes the rink in feet), change this parameter to match the units you've got your data in. You're welcome to change the units of the data as well, but this is provided for convenience
+- `xlim` and `ylim`: Any limits you'd like to put on the plot in the x and y direction. These will overwrite anything set by the `display_range` parameter
 
-## TV View and Display Ranges
+- `rotation`: An angle (in degrees) to rotate this drawing by, in place of the surface's own `rotation`
+
+`cani_plot_leagues()` lists the leagues that a sport's surface can be drawn for.
+
+Some class names exist in several sports (e.g. `NCAACourt` in basketball, tennis and volleyball; `NCAAField` and `NFHSField` in baseball and football). The package-level `sportypy.surfaces.<name>` resolves to only one of them, so always import colliding names from their sport module, e.g. `from sportypy.surfaces.volleyball import NCAACourt`.
+
+## **TV View and Display Ranges**
 
 ### TV View
 
@@ -94,7 +124,7 @@ WCFSheet().draw(display_range = "house")
 
 ![Curling house rendered from World Curling Federation sheet](https://raw.githubusercontent.com/sportsdataverse/sportypy/main/img/curling-house.png)
 
-## Surface Units
+## **Surface Units**
 
 Each league's surface has a standardized unit of measure in which the plot is created, and is standardized by the primary units specified in their respective rule books. They are as follows (and any explanation is in parentheses):
 
@@ -112,7 +142,15 @@ Each league's surface has a standardized unit of measure in which the plot is cr
 | Basketball |               NCAA               |          `ft`         |
 | Basketball |               NFHS               |          `ft`         |
 | Basketball |               WNBA               |          `ft`         |
+|   Curling  |          Curling Canada          |          `ft`         |
 |   Curling  |  WCF (World Curling Federation)  |          `ft`         |
+|Flag Football|          IFAF (5 on 5)           |          `yd`         |
+|Flag Football|          IFAF7 (7 on 7)          |          `yd`         |
+|Flag Football|    NFHS_A (Field Diagram #1)     |          `yd`         |
+|Flag Football|    NFHS_B (Field Diagram #2)     |          `yd`         |
+|Flag Football|    NFHS_C (Field Diagram #3)     |          `yd`         |
+|Flag Football|    NFHS_D (Field Diagram #4)     |          `yd`         |
+|Flag Football|    NFL_FLAG (NFL FLAG 5 on 5)    |          `yd`         |
 |  Football  |                CFL               |          `yd`         |
 |  Football  |               NCAA               |          `yd`         |
 |  Football  | NFHS11 (High School, 11 players) |          `yd`         |
@@ -128,13 +166,22 @@ Each league's surface has a standardized unit of measure in which the plot is cr
 |   Hockey   |               NWHL               |          `ft`         |
 |   Hockey   |                OHL               |          `ft`         |
 |   Hockey   |                PHF               |          `ft`         |
+|   Hockey   |               PWHL               |          `ft`         |
 |   Hockey   |               QMJHL              |          `ft`         |
 |   Hockey   |               USHL               |          `ft`         |
+|  Lacrosse  |           NCAA (Men's)           |          `yd`         |
+|  Lacrosse  |          NCAA (Women's)          |          `m`          |
+|  Lacrosse  |        NLL (box lacrosse)        |          `ft`         |
+|  Lacrosse  |                PLL               |          `yd`         |
+|  Lacrosse  |       USA Lacrosse (Men's)       |          `yd`         |
+|  Lacrosse  |      USA Lacrosse (Women's)      |          `m`          |
+|  Lacrosse  |       World Lacrosse (box)       |          `ft`         |
 |   Soccer   |                EPL               |          `m`          |
 |   Soccer   |               FIFA               |          `m`          |
 |   Soccer   |                MLS               |          `yd`         |
 |   Soccer   |               NCAA               |          `yd`         |
 |   Soccer   |               NWSL               |          `yd`         |
+|  Softball  |               NCAA               |          `ft`         |
 |   Tennis   |                ATP               |          `ft`         |
 |   Tennis   |                ITA               |          `ft`         |
 |   Tennis   |                ITF               |          `ft`         |
@@ -145,15 +192,25 @@ Each league's surface has a standardized unit of measure in which the plot is cr
 | Volleyball |               NCAA               |          `m`          |
 | Volleyball |          USA Volleyball          |          `m`          |
 
-However, since the data that is supplied may come in various units of measure, the plots are able to be generated in the data's units. This is done via the `{surface_name}_updates` attribute in the class constructor, using the `{surface_name}_units` key. The features themselves will look visually identical, but the underlying coordinate grid will change.
+The four NFHS football fields share the `NFHSField` class: `NFHSField()` draws the 11-player field, and `NFHSField(n_players = 9)`, `NFHSField(n_players = 8)` and `NFHSField(n_players = 6)` draw the others.
 
-## Examples
+```python
+# Draw a 6-player high school football field
+from sportypy.surfaces.football import NFHSField
+
+NFHSField(n_players = 6).draw()
+```
+
+However, since the data that is supplied may come in various units of measure, the plots are able to be generated in the data's units. This is done with the `units` argument to the class constructor, or via the `{surface_name}_updates` attribute in the class constructor, using the `{surface_name}_units` key (e.g. `NHLRink(rink_updates = {"rink_units": "in"})`). The features themselves will look visually identical, but the underlying coordinate grid will change.
+
+## **Examples**
 
 Some examples to help navigate the package:
 
 ```python
 # Draw an NBA court
 from sportypy.surfaces.basketball import NBACourt
+
 NBACourt().draw()
 ```
 
@@ -161,14 +218,15 @@ NBACourt().draw()
 # Customize a college basketball court to replicate that of the University of
 # Illinois Fighting Illini
 from sportypy.surfaces.basketball import NCAACourt
+
 NCAACourt(
-    colors_dict = {
+    color_updates = {
         "offensive_half_court": "#e8e0d7",
         "defensive_half_court": "#e8e0d7",
         "court_apron": "#e84a27",
         "two_point_range": ["#e8e0d7", "#ffffff66"],
         "center_circle_fill": "#e8e0d7",
-        "painted_area": ["#e84a27", None],
+        "painted_area": "#e84a27",
         "free_throw_circle_fill": "#e8e0d7",
         "sideline": "#13294b",
         "endline": "#13294b",
@@ -186,14 +244,21 @@ NCAACourt(
 
 ![sportypy-rendered Illini basketball court (sans logos/branding)](https://raw.githubusercontent.com/sportsdataverse/sportypy/main/img/custom-ncaa-court.png)
 
-## Adding Analyses and Plotting Data
+## **Adding Analyses and Plotting Data**
 
 In addition to just creating the baseline plots, `sportypy` has several methods to display analyses on top of the surfaces that the classes create. The syntax is meant to wrap `matplotlib` methods.
 
 Due to the nature of the layering of the surface's features, it's recommended to use the `zorder` parameter in the range of `11` to `15` to display model outputs, and `zorder >= 20` to display individual tracking data points. This allows the features of the surface to be displayed when plotting models while also representing a birds-eye view of any action on the surface (e.g. player positions).
 
+The first two examples use the Big Data Cup 2021 data from the 2021 NWHL season (the league became the PHF later that year).
+
 ```python
 # Plot shot locations provided by the Big Data Cup
+
+# Import packages
+import matplotlib.pyplot as plt
+import pandas as pd
+from sportypy.surfaces.hockey import PHFRink
 
 # Download the data
 bdc = pd.read_csv(
@@ -216,7 +281,7 @@ min_shots = shots[shots["Team"] == "Minnesota Whitecaps"]
 
 # Instantiate a PHF rink, adjusting the coordinates to match the data
 # (The coordinate (0, 0) is in the bottom-left of the plot)
-phf = hockey.PHFRink(x_trans = 100.0, y_trans = 42.5)
+phf = PHFRink(x_trans = 100.0, y_trans = 42.5)
 
 # Draw the rink on a matplotlib.Axes object
 fig, ax = plt.subplots(1, 1)
@@ -237,12 +302,25 @@ phf.scatter(
 
 ![Boston Pride and Minnesota Whitecaps shots (data courtesy Big Data Cup 2021)](https://raw.githubusercontent.com/sportsdataverse/sportypy/main/img/phf-shots-scatterplot.png)
 
-The Whitecaps shots are on the left side. In a future version of this package, logos will be displayed on the plot as well
+The Whitecaps shots are on the left side. To add team colors and logos, see [`sdvplot`](https://sdvplot.sportsdataverse.org/).
 
 ```python
 # Show passing start/end locations with an arrow plot
 
-# This relies on the same Big Data Cup dataset cleaned above
+# Import packages
+import matplotlib.pyplot as plt
+import pandas as pd
+from sportypy.surfaces.hockey import PHFRink
+
+# Download the same Big Data Cup data as above
+bdc = pd.read_csv(
+    "https://raw.githubusercontent.com/bigdatacup/Big-Data-Cup-2021/"
+    "main/hackathon_nwhl.csv"
+)
+bdc = bdc.loc[
+    (bdc["Home Team"] == "Minnesota Whitecaps") &
+    (bdc["Away Team"] == "Boston Pride")
+]
 
 # Filter to only be Boston's passes
 passes = bdc.loc[
@@ -270,53 +348,55 @@ phf.arrow(
 
 ![Boston Pride passes](https://raw.githubusercontent.com/sportsdataverse/sportypy/main/img/phf-passes-arrowplot.png)
 
+The next two examples load their data with [`sportsdataverse-py`](https://py.sportsdataverse.org/) (`pip install sportsdataverse`), which reads the files the SportsDataverse publishes on GitHub, and work with [`polars`](https://pola.rs/) frames, which it returns. The [cookbooks](https://sportypy.sportsdataverse.org/docs/cookbooks) take both further.
+
 ```python
-# This example adapted from the hockey_rink package's documentation, but can be
-# found here: https://github.com/the-bucketless/hockey_rink#examples
+# This example is adapted from the hockey_rink package's documentation, which
+# can be found here: https://github.com/the-bucketless/hockey_rink#examples
 
 # Import packages
-import pandas as pd
+import matplotlib.pyplot as plt
+import polars as pl
+import sportsdataverse.nhl as nhl
 from sportypy.surfaces.hockey import NHLRink
 
-# Download the data
-pbp = pd.read_csv(
-    "https://hockey-data.harryshomer.com/pbp/nhl_pbp20192020.csv.gz",
-    compression = "gzip"
+# Load the 2019-20 NHL play-by-play (fastRhockey's, through sportsdataverse-py;
+# this loader names a season by the year it ends)
+pbp = nhl.load_nhl_pbp_lite(seasons = [2020])
+
+# Keep the unblocked shots (shots on goal, misses and goals) with a location
+pbp = pbp.filter(
+    pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"]) &
+    pl.col("x_fixed").is_not_null() &
+    pl.col("y_fixed").is_not_null()
 )
 
-# Find all shots
-pbp["goal"] = (pbp["Event"] == "GOAL").astype(int)
+# x_fixed and y_fixed are in feet on the NHL rink, with the origin at center
+# ice. Force all x coordinates to be on the same side of the ice, and adjust
+# the y coordinates so the shots are from the same direction
+pbp = pbp.with_columns(
+    x = pl.col("x_fixed").abs(),
+    y = pl.col("y_fixed") * pl.col("x_fixed").sign(),
+    goal = (pl.col("event_type") == "GOAL").cast(pl.Int8)
+)
 
-# Force all x coordinates to be on the same side of the ice
-pbp["x"] = np.abs(pbp["xC"])
-
-# Adjust the y coordinates so the shots are from the same direction
-pbp["y"] = pbp["yC"] * np.sign(pbp["xC"])
-
-# Subset to only shots
-pbp = pbp.loc[
-    (pbp.Ev_Zone == "Off") &
-    ~pbp["x"].isna() &
-    ~pbp["y"].isna() &
-    (pbp.Event.isin(["GOAL", "SHOT", "MISS"]))
-]
-
-# Select only relevant columns to reduce data load time
-pbp = pbp[["x", "y", "goal"]]
+# Subset to only shots in the offensive zone (the blue line is 25 ft from
+# center ice)
+pbp = pbp.filter(pl.col("x") > 25)
 
 # Create a matplotlib.Axes object for the test plots to lie on
 fig, axs = plt.subplots(1, 3, figsize = (14, 8))
 
 # Instantiate an NHL rink
-nhl = NHLRink()
+nhl_rink = NHLRink()
 
 # Draw a rink on each of the three matplotlib.Axes objects defined above
 # and subset them to only the offensive zone
 for i in range(3):
-    nhl.draw(ax = axs[i], display_range = "ozone")
+    nhl_rink.draw(ax = axs[i], display_range = "ozone")
 
 # Add the contour plot
-contour_img = nhl.contourf(
+contour_img = nhl_rink.contourf(
     pbp["x"],
     pbp["y"],
     values = pbp["goal"],
@@ -332,7 +412,7 @@ contour_img = nhl.contourf(
 plt.colorbar(contour_img, ax = axs[0], orientation = "horizontal")
 
 # Add the heatmap plot
-nhl.heatmap(
+nhl_rink.heatmap(
     pbp["x"],
     pbp["y"],
     values = pbp["goal"],
@@ -345,7 +425,7 @@ nhl.heatmap(
 )
 
 # Add the hexbin plot
-nhl.hexbin(
+nhl_rink.hexbin(
     pbp["x"],
     pbp["y"],
     values = pbp["goal"],
@@ -364,67 +444,41 @@ nhl.hexbin(
 # season
 
 # Import packages
-import json
-import numpy as np
-import pandas as pd
+import matplotlib.pyplot as plt
+import polars as pl
+import sportsdataverse.nba as nba
 from sportypy.surfaces.basketball import NBACourt
-from nba_api.stats.endpoints import shotchartdetail
 
-# Make API request
-response = shotchartdetail.ShotChartDetail(
-    team_id = 0,
-    player_id = 1630245,
-    season_nullable = "2021-22",
-    season_type_all_star = "Regular Season",
-    context_measure_simple = "FGA"
+# Load the 2021-22 NBA stats API shots (the shot file the SportsDataverse
+# publishes, through sportsdataverse-py; this loader names a season by the
+# year it starts), and keep Ayo Dosunmu's regular-season shots
+shot_data = nba.load_nba_stats_shots(seasons = 2021).filter(
+    (pl.col("person_id") == 1630245) &
+    (pl.col("season_type_id") == "2")
 )
 
-# Extract the json content
-content = json.loads(response.get_json())
-
-# Form the data set
-results = content["resultSets"][0]
-headers = results["headers"]
-rows = results["rowSet"]
-shot_data = pd.DataFrame(rows)
-shot_data.columns = headers
-
-# Rotate the coordinates to align with sportypy convention
-theta = 0.5 * np.pi
-shot_data["x_r"] = (
-    (shot_data["LOC_X"] * math.cos(theta)) -
-    (shot_data["LOC_Y"] * math.sin(theta))
-)
-
-shot_data["y_r"] = (
-    (shot_data["LOC_X"] * math.sin(theta)) +
-    (shot_data["LOC_Y"] * math.cos(theta))
-)
-
-# Divide by 10 since NBA API gives coordinates in 1/10 of feet measurements
-shot_data["LOC_X"] = shot_data["x_r"] / 10.0
-shot_data["LOC_Y"] = shot_data["y_r"] / 10.0
-
-# Drop extra columns
-shot_data.drop(labels = ["x_r", "y_r"], axis = 1)
-
-# Create SHOT_RESULT used for heatmapping
-shot_data["SHOT_RESULT"] = np.where(
-    shot_data["EVENT_TYPE"] == "Made Shot", 1, 0
+# x_legacy and y_legacy are the stats API's LOC_X and LOC_Y: tenths of a foot,
+# with the basket at the origin. Rotate them by 90 degrees to align with the
+# sportypy convention, and divide by 10 to get feet
+shot_data = shot_data.with_columns(
+    x = -pl.col("y_legacy") / 10.0,
+    y = pl.col("x_legacy") / 10.0,
+    shot_made = (pl.col("shot_result") == "Made").cast(pl.Int8)
 )
 
 # Define the matplotlib instances to plot onto
 fig, ax = plt.subplots(1, 1)
 
-# Start by instantiating a court class. NBA shot data is what's used, so
-# an NBA court is selected. The rotation is to display a traditional shot
-# chart of only the offensive half
-nba = NBACourt(x_trans = -41.75)
-ax = nba.draw(display_range = "offense")
-nba.heatmap(
-    shot_data["LOC_X"],
-    shot_data["LOC_Y"],
-    values = shot_data["SHOT_RESULT"],
+# Start by instantiating a court class. NBA shot data is what's used, so an
+# NBA court is selected. Shifting the court by the basket's distance from
+# center court puts the right-hand basket at the data's origin, and the
+# "offense" display range shows only that half
+nba_court = NBACourt(x_trans = -41.75)
+nba_court.draw(ax = ax, display_range = "offense")
+nba_court.heatmap(
+    shot_data["x"],
+    shot_data["y"],
+    values = shot_data["shot_made"],
     ax = ax,
     alpha = 0.75,
     cmap = "hot"
@@ -433,11 +487,55 @@ nba.heatmap(
 
 ![Ayo Dosunmu's rookie season heat map](https://raw.githubusercontent.com/sportsdataverse/sportypy/main/img/ayo-dosunmu-rookie-shot-chart.png)
 
-## License
+## **Documentation**
 
-This package is released under the [GPL 3.0 License](https://github.com/sportsdataverse/sportypy/blob/master/LICENSE).
+The [**`sportypy`** documentation website](https://sportypy.sportsdataverse.org/) has a guide, the
+[API reference](https://sportypy.sportsdataverse.org/docs/reference/) for every surface class, and the
+[cookbooks](https://sportypy.sportsdataverse.org/docs/cookbooks). Release notes are in the
+[changelog](https://sportypy.sportsdataverse.org/CHANGELOG).
 
-## Contributions
+## **Companion packages**
+
+For **JavaScript / TypeScript**, [`@sportsdataverse/sporty`](https://www.npmjs.com/package/@sportsdataverse/sporty) is the TypeScript port of `sportyR` and `sportypy` (`npm install @sportsdataverse/sporty`). It lives in the [sdvplot-js repo](https://github.com/sportsdataverse/sdvplot-js), and its docs are at [plot.sportsdataverse.org](https://plot.sportsdataverse.org/).
+
+In Python, `sportypy` pairs with two other SportsDataverse packages: [`sportsdataverse-py`](https://py.sportsdataverse.org/) (`pip install sportsdataverse`) loads the play-by-play and shot data, and [`sdvplot`](https://sdvplot.sportsdataverse.org/) (`pip install "sdvplot[surfaces]"`) draws these surfaces in team colors and moves provider coordinates onto them. The [cookbooks](https://sportypy.sportsdataverse.org/docs/cookbooks) use all three.
+
+## **The SportsDataverse**
+
+[**`sportypy`**](https://sportypy.sportsdataverse.org/) is part of the [SportsDataverse](https://sportsdataverse.org/), a set of
+open-source packages for sports data.
+
+| Package | Sport / Scope |
+| --- | --- |
+| [**sportsdataverse-py**](https://py.sportsdataverse.org/) | SportsDataverse data for Python: NFL, CFB, NBA, WNBA, MBB, WBB, MLB, NHL, PWHL, soccer and more |
+| [**sdvplot**](https://sdvplot.sportsdataverse.org/) | Team logos, wordmarks, headshots and colors for Python plots and tables |
+| [**sportyR**](https://sportyR.sportsdataverse.org/) | The R version of this package |
+| [**sdvplot-js**](https://plot.sportsdataverse.org/) | The JavaScript port: `@sportsdataverse/sdvplot`, `@sportsdataverse/sporty` and `@sportsdataverse/sdvtables` on npm |
+| [**sportsdataverse-R**](https://r.sportsdataverse.org/) · [**sportsdataverse.js**](https://js.sportsdataverse.org/) | R and Node.js |
+
+See the full ecosystem at [sportsdataverse.org](https://sportsdataverse.org/).
+
+## **Follow the [SportsDataverse](https://x.com/SportsDataverse) on X and star this repo**
+
+[![X Follow](https://img.shields.io/twitter/follow/SportsDataverse?color=blue&label=%40SportsDataverse&logo=x&style=for-the-badge)](https://x.com/SportsDataverse)
+
+[![GitHub stars](https://img.shields.io/github/stars/sportsdataverse/sportypy.svg?color=eee&logo=github&style=for-the-badge&label=Star%20sportypy&maxAge=2592000)](https://github.com/sportsdataverse/sportypy)
+
+<a href="https://github.com/sportsdataverse/sportypy">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sportsdataverse/sportypy/star-history/star-history-dark.svg">
+    <img alt="Star history of sportsdataverse/sportypy" src="https://raw.githubusercontent.com/sportsdataverse/sportypy/star-history/star-history.png" width="600">
+  </picture>
+</a>
+
+## **Our Authors**
+
+- [Ross Drucker](https://github.com/rossdrucker)
+  <a href="https://github.com/rossdrucker" target="_blank"><img src="https://img.shields.io/github/followers/rossdrucker?color=eee&logo=Github&style=for-the-badge" alt="@rossdrucker"/></a>
+
+## **Contributions**
+
+Contributions are welcome: [CONTRIBUTING.md](https://github.com/sportsdataverse/sportypy/blob/main/CONTRIBUTING.md) explains how to set up the development environment, run the checks and open a pull request.
 
 ### League Office
 
@@ -452,11 +550,14 @@ Contribute by adding a new sport and become its general manager. Current general
 - [Ross Drucker](https://github.com/rossdrucker) - Baseball
 - [Ross Drucker](https://github.com/rossdrucker) - Basketball
 - [Ross Drucker](https://github.com/rossdrucker) - Curling
+- [Ross Drucker](https://github.com/rossdrucker) - Flag Football
 - [Ross Drucker](https://github.com/rossdrucker) - Football
 - [Ross Drucker](https://github.com/rossdrucker) - Hockey
 - [Ross Drucker](https://github.com/rossdrucker) - Soccer
 - [Ross Drucker](https://github.com/rossdrucker) - Tennis
 - [Ross Drucker](https://github.com/rossdrucker) - Volleyball
+
+Lacrosse and softball were ported from [`sportyR`](https://github.com/sportsdataverse/sportyR) and have no general manager yet: contribute to either and the job is yours.
 
 ### Coaching Staffs
 
@@ -466,17 +567,34 @@ Notice something for a sport that already exists, but isn't quite right? Join th
 
 By regularly reporting issues, making very slight modifications, fixing typos, or just helping others navigate their own issues, you're able to join the Scout Team!
 
-## Cheat sheet
+## **Special Thanks**
 
-A printable one-page reference for `sportypy` — every surface class and the
-arguments that shape it — is available as a free PDF:
+### Acknowledgements
+
+Much of the underlying code structure in `sportypy` was directly influenced and inspired by [The Bucketless](https://github.com/the-bucketless)'s work on the [hockey_rink](https://github.com/the-bucketless/hockey_rink) package. This package is meant to extend the capability that `hockey_rink` provides hockey analysts to analysts of a wider variety of sports
+
+### `sportypy` Logo Artist
+
+The `sportypy` logo was created by Lindsey Kelso. Check her out on [Instagram](http://Instagram.com/kelsokreationsbylindsey)!
+
+<!-- cheatsheet-section -->
+## **Cheat sheet**
+
+A printable one-page reference for `sportypy` — the surface classes and the
+arguments that shape them — is available as a free PDF. It predates the
+lacrosse and softball surfaces, the PWHL rink and the Curling Canada sheet:
 
 📄 **[Download the sportypy cheat sheet (PDF)](https://sportsdataverse.org/cheatsheets/sportypy.pdf)**
 
 Light and dark, US Letter landscape. Every SportsDataverse package has one —
 browse them all at **[sportsdataverse.org/cheatsheets](https://sportsdataverse.org/cheatsheets)**.
 
-## Citation
+## **Code of Conduct**
+
+Please note that the sportypy project is released with a [Contributor Code of Conduct](https://github.com/sportsdataverse/sportypy/blob/main/CODE-OF-CONDUCT.md).
+By contributing to this project, you agree to abide by its terms.
+
+## **Citations**
 
 To cite `sportypy` in publications, use:
 
@@ -485,14 +603,11 @@ To cite `sportypy` in publications, use:
   author = {Ross Drucker},
   title = {sportypy: Draw sports surfaces according to rulebook specifications.},
   url = {https://github.com/sportsdataverse/sportypy},
-  year = {2022}
+  version = {1.2.3},
+  year = {2026}
 }
 ```
 
-### Acknowledgements
+## **License**
 
-Much of the underlying code structure in `sportypy` was directly influenced and inspired by [The Bucketless](https://github.com/the-bucketless)'s work on the [hockey_rink](https://github.com/the-bucketless/hockey_rink) package. This package is meant to extend the capability that `hockey_rink` provides hockey analysts to analysts of a wider variety of sports
-
-### `sportypy` Logo Artist
-
-The `sportypy` logo was created by Lindsey Kelso. Check her out on [Instagram](http://Instagram.com/kelsokreationsbylindsey) or her [online shop](http://kelsokreationsbylindsey.bigcartel.com)!
+This package is released under the [GPL 3.0 License](https://github.com/sportsdataverse/sportypy/blob/main/LICENSE).

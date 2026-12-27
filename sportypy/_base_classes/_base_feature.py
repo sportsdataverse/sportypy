@@ -13,6 +13,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from abc import ABC, abstractmethod
+from matplotlib.colors import to_rgba
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path
 
 
 class BaseFeature(ABC):
@@ -50,6 +53,11 @@ class BaseFeature(ABC):
         Additional arguments the feature requires to be plotted. These may
         include things such as ``zorder``, ``facecolor``, ``edgecolor``, etc.
     """
+
+    # Whether to turn every ring of a grouped feature to wind the same way (see
+    # create_feature_mpl_polygon()). A feature whose rings cut holes in one
+    # another, such as the digits of a number, keeps its own windings
+    orient_rings = True
 
     def __init__(self, feature_df = pd.DataFrame(), x_anchor = 0.0,
                  y_anchor = 0.0, reflect_x = False, reflect_y = True,
@@ -130,6 +138,13 @@ class BaseFeature(ABC):
         feature_df["x"] = feature_df["x"] * self.x_reflection + self.x_anchor
         feature_df["y"] = feature_df["y"] * self.y_reflection + self.y_anchor
 
+        # A surface built in its rule-book units but displayed in others (e.g.
+        # a football field, whose features assume yards) scales its features
+        scale = getattr(self, "feature_scale", 1.0)
+        if scale != 1.0:
+            feature_df["x"] = feature_df["x"] * scale
+            feature_df["y"] = feature_df["y"] * scale
+
         return feature_df
 
     def create_feature_mpl_polygon(self):
@@ -142,24 +157,45 @@ class BaseFeature(ABC):
 
         Returns
         -------
-        feature_polygon : matplotlib Polygon
-            An object from matplotlib's Polygon class that contains the polygon
-            that represents the desired feature
+        feature_polygon : matplotlib Polygon or matplotlib PathPatch
+            A matplotlib Polygon that contains the polygon that represents the
+            desired feature, or, for a feature made of separate rings (marked
+            by a ``group`` column), a PathPatch with one sub-path per ring
         """
         # Get the polygon's data frame
         feature_df = self._translate_feature()
 
-        # Create a matplotlib.Polygon object that composes the feature
-        feature_polygon = plt.Polygon(
-            feature_df,
-            visible = self.visible,
-            **self.plot_kwargs
-        )
+        # Pixel snapping is turned off: matplotlib snaps a rectilinear
+        # polygon's edges to the pixel grid, so a line thinner than a pixel
+        # (e.g. a volleyball or tennis line at screen size) would snap to zero
+        # width
+        kwargs = {"visible": self.visible, "snap": False, **self.plot_kwargs}
+
+        # A feature made of separate closed rings marks each ring's points
+        # with a "group" (as sportyR's polygon groups), so that the patch does
+        # not join one ring to the next and fill the space between them. Each
+        # ring is turned to wind the same way, so that where two rings overlap
+        # their windings add and the overlap is filled, as sportyR fills each
+        # group on its own
+        if "group" in feature_df:
+            rings = []
+            for _, ring in feature_df.groupby("group", sort = False):
+                xy = ring[["x", "y"]].to_numpy(dtype = float)
+                x, y = xy[:, 0], xy[:, 1]
+                clockwise = np.sum(x[:-1] * y[1:] - x[1:] * y[:-1]) < 0
+                if self.orient_rings and clockwise:
+                    xy = xy[::-1]
+                rings.append(Path(xy, closed = True))
+            return PathPatch(Path.make_compound_path(*rings), **kwargs)
+
+        # Otherwise, create a matplotlib.Polygon object that composes the
+        # feature
+        feature_polygon = plt.Polygon(feature_df, **kwargs)
 
         return feature_polygon
 
     @staticmethod
-    def create_circle(center = (0.0, 0.0), npoints = 10000, r = 1.0,
+    def create_circle(center = (0.0, 0.0), npoints = 1000, r = 1.0,
                       start = 0.0, end = 2.0):
         """Generate a data frame that contains the points that form a circle.
 
@@ -199,14 +235,40 @@ class BaseFeature(ABC):
         # starting and ending angles. They should be multiplied by pi to be in
         # radians. This vector represents the angle through which the circle is
         # traced
-        theta = np.linspace(start * np.pi, end * np.pi, npoints)
+        turns = np.linspace(start, end, npoints)
+        theta = turns * np.pi
+
+        # cos(pi / 2) is 6.1e-17 rather than 0, so two arcs that meet on an
+        # axis would miss each other by a rounding error, and a half ring
+        # would not close on its own first point. Like sportyR's cospi() and
+        # sinpi(), use the exact values at every multiple of pi / 2: the
+        # quarter index picks them from a repeating cycle of four
+        cos_theta = np.cos(theta)
+        sin_theta = np.sin(theta)
+        doubled_turns = turns * 2
+        quarters = np.round(doubled_turns)
+        # Only snap an angle that is exactly a multiple of pi / 2, as sportyR's
+        # cospi() and sinpi() do. An angle that is merely close to an axis
+        # keeps its trigonometric coordinates. A non-finite angle (including
+        # a finite number of turns whose radians overflow) is not an axis
+        # point: it keeps its NaN result.
+        on_axis = np.isfinite(theta) & (doubled_turns == quarters)
+        # The quarter is reduced modulo four while still a float, so that the
+        # integer cast cannot overflow on a very large angle
+        quarter_index = np.mod(np.where(on_axis, quarters, 0.0), 4).astype(int)
+        cos_theta = np.where(
+            on_axis, np.array([1.0, 0.0, -1.0, 0.0])[quarter_index], cos_theta
+        )
+        sin_theta = np.where(
+            on_axis, np.array([0.0, 1.0, 0.0, -1.0])[quarter_index], sin_theta
+        )
 
         # Create the vectors x and y that represent the circle (or arc of a
         # circle) to be created. This is a translation away from the center
         # across r, then rotated by cos(angle) and sin(angle) for x and y
         # respectively.
-        x = center[0] + (r * np.cos(theta))
-        y = center[1] + (r * np.sin(theta))
+        x = center[0] + (r * cos_theta)
+        y = center[1] + (r * sin_theta)
 
         circle_pts = pd.DataFrame({
             "x": x,
@@ -392,7 +454,9 @@ class BaseFeature(ABC):
         -------
         patch : matplotlib.patches.Patch
             The patch object that contains the feature. The patch is added to
-            the Axes object
+            the Axes object, unless the feature has no area and no visible
+            outline: ``sportyR`` leaves such a feature out (e.g. a line that
+            has no thickness in a given league), since it would not show up
         """
         # Set the transformation to be data coordinates if none is passed
         if not transform:
@@ -401,13 +465,124 @@ class BaseFeature(ABC):
         # Get the feature's matplotlib.Polygon
         patch = self.create_feature_mpl_polygon()
 
-        # Add the patch to the Axes object
-        patch = ax.add_patch(patch)
+        # Add the patch to the Axes object if it would show up
+        if self._shows():
+            patch = ax.add_patch(patch)
 
         # Set the transformation of the patch
         patch.set_transform(transform)
 
         return patch
+
+    @staticmethod
+    def _split_rings(df, tolerance = 1e-9):
+        """Split a feature's coordinates into its closed rings.
+
+        A feature's data frame can hold several closed rings back to back,
+        where each ring ends on the point it started from. Repeated
+        consecutive points are dropped first, so a ring that sits on a single
+        point does not split into pieces. This is ``sportyR``'s
+        ``split_rings()``
+
+        Parameters
+        ----------
+        df : pandas.DataFrame
+            A data frame with ``x`` and ``y`` columns
+
+        tolerance : float
+            The distance below which two points are the same point. The
+            default is ``1e-9``
+
+        Returns
+        -------
+        rings : list of numpy.ndarray
+            One ``(n, 2)`` array of ``x`` and ``y`` coordinates per ring
+        """
+        coords = df[["x", "y"]].to_numpy(dtype = float)
+        if len(coords) < 2:
+            return [coords]
+
+        # Drop each point that repeats the one before it
+        is_repeat = np.abs(np.diff(coords, axis = 0)).sum(axis = 1) < tolerance
+        coords = coords[np.concatenate(([True], ~is_repeat))]
+
+        # A feature that sits on one point is a single ring of that point
+        if len(coords) == 1:
+            return [coords]
+
+        rings = []
+        ring_start = 0
+        for i in range(1, len(coords)):
+            # A ring ends when the path is back at the ring's first point
+            if i > ring_start and np.all(
+                np.abs(coords[i] - coords[ring_start]) < tolerance
+            ):
+                rings.append(coords[ring_start:i + 1])
+                ring_start = i + 1
+
+        # Keep any trailing path that never closed on its first point
+        if ring_start < len(coords) - 1:
+            rings.append(coords[ring_start:])
+
+        return rings
+
+    @classmethod
+    def _has_area(cls, df, tolerance = 1e-9):
+        """Check whether a feature's coordinates enclose any area.
+
+        Sums the unsigned area (shoelace formula) of each ring, so rings that
+        wind in opposite directions do not cancel. A zero-width ring, a line or
+        a single point has no area. This is ``sportyR``'s ``has_area()``,
+        except that a ring that does not end on its first point is closed, as
+        it is when drawn
+
+        Parameters
+        ----------
+        df : pandas.DataFrame
+            A data frame with ``x`` and ``y`` columns
+
+        tolerance : float
+            The area at or below which a feature has no area. The default is
+            ``1e-9``
+
+        Returns
+        -------
+        has_area : bool
+            Whether at least one ring of the feature has area
+        """
+        if len(df) < 3:
+            return False
+
+        for ring in cls._split_rings(df):
+            x, y = ring[:, 0], ring[:, 1]
+            # The last term closes a ring that does not end on its first
+            # point, as the drawn polygon does; it is zero for a closed ring.
+            # sportyR leaves it out, so it would skip an open ring with area
+            area = abs(
+                np.sum(x[:-1] * y[1:] - x[1:] * y[:-1]) + x[-1] * y[0] - x[0] * y[-1]
+            ) / 2
+            if area > tolerance:
+                return True
+
+        return False
+
+    def _shows(self):
+        """Check whether drawing the feature would show anything.
+
+        ``sportyR`` leaves out a feature with no area and no visible outline
+        (e.g. a line that has no thickness in a given league), since it would
+        not show up anyway
+
+        Returns
+        -------
+        shows : bool
+            Whether the feature has area or a visible outline
+        """
+        edgecolor = self.plot_kwargs.get("edgecolor")
+        if edgecolor is not None and to_rgba(edgecolor)[3] > 0:
+            return True
+
+        return self._has_area(self._get_centered_feature())
 
     def _reflect(self, df, over_x = False, over_y = True):
         """Reflect a data frame's coordinates over the desired axes.

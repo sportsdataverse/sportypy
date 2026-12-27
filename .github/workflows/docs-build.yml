@@ -1,0 +1,59 @@
+# Builds the Docusaurus site in docs/ on every pull request that could change
+# it, without deploying. `yarn build` first runs tools/gen_docs.py (the prebuild
+# script), which writes the API reference from the docstrings, so a docstring
+# that breaks the generator, or a page with a broken link, fails here.
+# docs-deploy.yml builds main the same way and publishes it to gh-pages.
+name: docs-build
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "sportypy/**"
+      - "tools/gen_docs.py"
+      - "examples/notebooks/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/docs-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: docusaurus build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - name: 📥 Check out the repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        persist-credentials: false
+    - name: 📦 Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      with:
+        python-version: '3.13'
+        enable-cache: true
+        cache-dependency-glob: uv.lock
+
+    - name: 🟢 Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      with:
+        node-version: 24
+        cache: yarn
+        cache-dependency-path: docs/yarn.lock
+
+    - name: 📦 Install the site's dependencies
+      working-directory: docs
+      run: npx --yes yarn@1.22.22 install --frozen-lockfile --non-interactive
+
+    - name: 🔨 Generate the reference and build the site (fails on a broken link)
+      working-directory: docs
+      run: npx --yes yarn@1.22.22 build

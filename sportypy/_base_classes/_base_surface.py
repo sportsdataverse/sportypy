@@ -2,7 +2,9 @@
 
 @author: Ross Drucker
 """
+import copy
 import json
+import inspect
 import numpy as np
 import importlib.resources
 from abc import ABC, abstractmethod
@@ -141,13 +143,17 @@ class BaseSurface(ABC):
         ----------
         params : dict
             The required parameters for instantiation of a feature, as well as
-            for formatting in the resulting plots
+            for formatting in the resulting plots. The dictionary is not
+            changed, so it may be used again
 
         Returns
         -------
         Nothing, but it does instantiate a feature and append it to the
         surface class' ``_features`` attribute
         """
+        # Work on a copy, since keys are removed below
+        params = dict(params)
+
         # Get the feature's class. This will be instantiated later, but removed
         # from the feature's parameter dictionary now
         feature_class = params.pop("class")
@@ -202,6 +208,66 @@ class BaseSurface(ABC):
                         # Instantiate the feature and append it to the
                         # surface's self._features attribute
                         self._features.append(feature_class(**feature_params))
+
+    def add_features(self, added_features):
+        """Initialize the features a user passed to the surface's constructor.
+
+        Their descriptions are kept so that the ``update_*`` and ``reset_*``
+        methods can add them again
+
+        Parameters
+        ----------
+        added_features : dict
+            The ``**added_features`` of the surface's ``__init__()``: feature
+            names mapped to the parameters of each feature, which are given in
+            the surface's units
+
+        Returns
+        -------
+        Nothing, but it does append the features to the surface class'
+        ``_features`` attribute
+        """
+        # Deep copies, so that later changes to the caller's dictionaries, or
+        # to lists inside them such as x_anchor, don't change what a rebuild
+        # draws
+        self.added_features = copy.deepcopy(added_features)
+        self.added_feature_units = self.surface_units()
+
+        start = len(self._features)
+        for params in self.added_features.values():
+            self._initialize_feature(params)
+        self.added_feature_instances = self._features[start:]
+
+    def scale_added_features(self, units):
+        """Keep added features in place on a surface now in other units.
+
+        Parameters
+        ----------
+        units : str
+            The units the added features' parameters are given in
+
+        Returns
+        -------
+        Nothing, but the added features are scaled to the surface's units
+        """
+        self.added_feature_units = units
+        if units == self.surface_units():
+            return
+
+        scale = self._convert_units(1.0, units, self.surface_units())
+        for feature in self.added_feature_instances:
+            feature.feature_scale = scale
+
+    def surface_units(self):
+        """Return the units the surface is currently in.
+
+        Returns
+        -------
+        units : str
+            The surface's units, or ``"ft"`` if its parameters name none
+        """
+        params, units_key = self._surface_params()
+        return str(params.get(units_key) or "ft").lower()
 
     def _add_surface_constraint(self, ax, transform = None):
         """Constrains features from extending beyond surface boundaries.
@@ -418,6 +484,128 @@ class BaseSurface(ABC):
 
         return ax
 
+    def _surface_params(self):
+        """Return the surface's parameter dict and the name of its units key.
+
+        Each sport names these after its surface: ``field_params`` with
+        ``field_units``, ``court_params`` with ``court_units``, and so on
+
+        Returns
+        -------
+        params : dict
+            The surface's current parameters (empty if none are set yet)
+
+        units_key : str
+            The key of ``params`` holding the surface's units
+        """
+        for name in ("field", "court", "rink", "sheet", "pitch"):
+            params = getattr(self, f"{name}_params", None)
+            if params is not None:
+                return params, f"{name}_units"
+        return {}, "units"
+
+    def _split_units_update(self, updates):
+        """Take a units key out of an ``update_*_params`` update.
+
+        The update's lengths are in the surface's current units; a units key
+        among them asks for the surface in other units. It is returned as the
+        ``units`` to rebuild with, so the saved lengths are converted rather
+        than relabelled
+
+        Parameters
+        ----------
+        updates : dict or None
+            The parameter updates passed to ``update_*_params``
+
+        Returns
+        -------
+        updates : dict
+            The updates without the units key
+
+        units : dict
+            ``{"units": <new units>}`` for a change of units, else empty
+        """
+        params, units_key = self._surface_params()
+        updates = dict(updates or {})
+        new_units = updates.pop(units_key, None)
+        if new_units is None or new_units == params.get(units_key):
+            return updates, {}
+        if new_units.lower() not in self.unit_conversions:
+            raise ValueError(f"{new_units} is not currently a supported unit")
+        return updates, {"units": new_units}
+
+    def _reinit(self, **kwargs):
+        """Rebuild the surface as the ``update_*`` and ``reset_*`` methods do.
+
+        The rotation, translation, league (or NFHS player count), units and
+        added features of the surface are kept unless ``kwargs`` overrides
+        them. Added features stay in place if the units change. If the rebuild
+        raises, the surface is left as it was
+
+        Parameters
+        ----------
+        **kwargs
+            The ``*_updates`` and ``color_updates`` to re-initialize with
+        """
+        signature = inspect.signature(type(self).__init__).parameters
+        for name in ("league_code", "n_players"):
+            if name in signature and hasattr(self, name):
+                kwargs.setdefault(name, getattr(self, name))
+
+        # ``reset_*_params`` passes rule-book parameters; convert them back to
+        # the surface's current units. ``update_*`` passes parameters that are
+        # already in those units, so no conversion is applied to them
+        params, units_key = self._surface_params()
+        updates = kwargs.get(units_key.replace("_units", "_updates"), {})
+        current = params.get(units_key)
+        if current and updates.get(units_key, current) != current:
+            kwargs.setdefault("units", current)
+
+        # Build a new surface and take on its state only once it is complete,
+        # so that a failure part way through leaves this one untouched
+        added_features = getattr(self, "added_features", {})
+        rebuilt = type(self)(
+            rotation = getattr(self, "rotation_amt", 0.0),
+            x_trans = self.x_trans,
+            y_trans = self.y_trans,
+            **kwargs,
+            **added_features
+        )
+        if added_features:
+            rebuilt.scale_added_features(self.added_feature_units)
+
+        # Keep the rotation in effect (``draw(rotation = ...)`` may have
+        # changed it since the surface was created)
+        rebuilt._rotation = self._rotation
+        self.__dict__.update(rebuilt.__dict__)
+
+    def _display_pad(self, value = 5.0):
+        """Convert a display padding from rule-book units to the surface's.
+
+        5 rule-book units, converted to the surface's units (sportyR leaves its
+        display limits unconverted). sportyR pads its display ranges by a number
+        of the league's rule-book units (e.g. 5 ft around a baseball field)
+
+        Parameters
+        ----------
+        value : float
+            The padding in the league's rule-book units. The default is ``5.0``
+
+        Returns
+        -------
+        value : float
+            The padding in the surface's current units
+        """
+        params, units_key = self._surface_params()
+        rulebook = getattr(self, "league_dimensions", {}).get(
+            getattr(self, "league_code", ""),
+            {}
+        ).get(units_key)
+        current = params.get(units_key, rulebook)
+        if rulebook and current and rulebook != current:
+            return self._convert_units(value, rulebook, current)
+        return value
+
     def _load_unit_conversions(self):
         """Load in the unit-conversions file.
 
@@ -426,9 +614,9 @@ class BaseSurface(ABC):
         allows this conversion to occur for any surface
         """
         # Load in the units that are convertable
-        with importlib.resources.open_text(
-            "sportypy.data", "unit_conversions.json"
-        ) as f:
+        with importlib.resources.files("sportypy.data").joinpath(
+                "unit_conversions.json"
+        ).open(encoding = "utf-8") as f:
             self.unit_conversions = json.load(f)
 
     def _load_preset_dimensions(self, sport):
@@ -448,13 +636,20 @@ class BaseSurface(ABC):
         be called in the child classes to set league-defined parameters
         """
         # Load the pre-defined dimensions from the JSON file
-        with importlib.resources.open_text(
-                "sportypy.data", "surface_dimensions.json"
-        ) as f:
+        with importlib.resources.files("sportypy.data").joinpath(
+                "surface_dimensions.json"
+        ).open(encoding = "utf-8") as f:
             dimensions = json.load(f)
 
         # Retain only leagues in the desired sport
         self.league_dimensions = dimensions[sport.lower()]
+
+    # Parameters that count marks rather than measure lengths; converting the
+    # surface's units leaves them alone
+    _COUNT_PARAMS = frozenset({
+        "substitution_zone_rep_pattern",
+        "n_free_throw_circle_dashes",
+    })
 
     def _convert_units(self, value, start_unit, desired_unit):
         """Convert the units of the surface as required by the user.

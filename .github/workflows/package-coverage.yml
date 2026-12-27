@@ -1,28 +1,53 @@
 name: package-coverage
 
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Test sportypy
+    name: Test sportypy (Python ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and newest supported Pythons, from the lockfile
+        python-version: ['3.10', '3.14']
     steps:
-    - uses: actions/checkout@v5
-    - uses: actions/setup-python@v6
+    - name: 📥 Check out the repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
-        python-version: '3.9'
+        persist-credentials: false
+    - name: 📦 Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      with:
+        python-version: ${{ matrix.python-version }}
+        enable-cache: true
+        cache-dependency-glob: uv.lock
 
-    - name: Install requirements
-      run: pip install -r requirements.txt
+    - name: 📦 Install sportypy and the test dependencies
+      run: uv sync --locked --no-default-groups --group test
 
-    - name: Install pytest, pytest-cov, and coverage
-      run: python -m pip install pytest pytest-cov coverage
+    - name: 🧪 Run the tests and collect coverage
+      run: uv run --no-sync pytest --cov=sportypy tests/ --cov-report=xml --cov-report=term
 
-    - name: Install sportypy
-      run: python -m pip install .
-
-    - name: Run tests and collect coverage
-      run: pytest --cov=sportypy tests/ --cov-config=.coveragerc --cov-report=xml --cov-report=term
-
-    - name: Upload coverage reports to codecov.io
-      uses: codecov/codecov-action@v5
+    - name: 📊 Upload coverage to Codecov
+      if: matrix.python-version == '3.10'
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+      with:
+        # The action does not read repo secrets on its own. A pull request from a
+        # fork gets an empty token, which Codecov accepts for forks
+        token: ${{ secrets.CODECOV_TOKEN }}
+        # Fail the job on a rejected upload, so a missing report is not silent.
+        # Dependabot runs can't read CODECOV_TOKEN and Codecov rejects a tokenless
+        # upload to a protected branch, so for them a failed upload only warns.
+        fail_ci_if_error: ${{ github.actor != 'dependabot[bot]' }}

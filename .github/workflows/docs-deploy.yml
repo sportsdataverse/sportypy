@@ -1,0 +1,85 @@
+# Builds the Docusaurus site from main and publishes it to the gh-pages branch
+# as a single orphan commit (no history growth). Vercel serves that branch as
+# plain static files (production branch gh-pages, every other branch's build
+# skipped), so the build runs here, not on Vercel. docs/static/vercel.json is
+# copied to the branch root and carries the redirects from the old Sphinx URLs.
+#
+# It also runs when a GitHub Release is published. The release commit carries
+# [skip ci], so it starts no push workflow, and it is the only commit that
+# changes the version and the News page: without this trigger the site stays a
+# release behind. A release run builds main (not the tag), so publishing a
+# release for an old tag never puts old docs live.
+name: docs-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "sportypy/**"
+      - "tools/gen_docs.py"
+      - "examples/notebooks/**"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/docs-deploy.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-deploy:
+    name: build and publish to gh-pages
+    # workflow_dispatch can be launched from any branch; only main publishes.
+    # A release run's ref is its tag, but it checks out main below
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - name: 📥 Check out the repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        # A release run builds main's head (which includes the release commit);
+        # push and dispatch runs keep the default, the triggering commit
+        ref: ${{ github.event_name == 'release' && 'main' || '' }}
+        # The job holds contents:write but the build runs third-party yarn
+        # scripts; the publish step passes its token explicitly instead
+        persist-credentials: false
+    - name: 📦 Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      with:
+        python-version: '3.13'
+        # No caches in the job that publishes: a cache a pull request wrote could
+        # otherwise reach the live site
+        enable-cache: false
+
+    - name: 🟢 Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      with:
+        node-version: 24
+        # No cache here either (see setup-uv above)
+        package-manager-cache: false
+
+    - name: 📦 Install the site's dependencies
+      working-directory: docs
+      run: npx --yes yarn@1.22.22 install --frozen-lockfile --non-interactive
+
+    - name: 🔨 Generate the reference and build the site
+      working-directory: docs
+      run: npx --yes yarn@1.22.22 build
+
+    - name: 🚀 Publish to gh-pages
+      uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453  # v4.1.0
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./docs/build
+        # One commit: each deploy replaces the last
+        force_orphan: true
